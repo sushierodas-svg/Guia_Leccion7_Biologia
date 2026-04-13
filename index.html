@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Interactiva - Seminario - Colegio Escolaris</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        escOrange: '#db6015',
+                        escGold: '#f7be00',
+                        escBlue: '#244b5a',
+                        escRed: '#993921',
+                        escLight: '#f0f8ff',
+                        escWhite: '#ffffff',
+                    },
+                    fontFamily: {
+                        sans: ['Segoe UI', 'Tahoma', 'Geneva', 'Verdana', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #f0f8ff; }
+        .slide {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+            transform: scale(0.95);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding-bottom: 2rem;
+        }
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+            z-index: 10;
+        }
+        /* Custom Scrollbar for iframe embedded feeling */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f0f8ff; }
+        ::-webkit-scrollbar-thumb { background: #244b5a; border-radius: 4px; }
+        
+        .nav-arrow {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 50;
+            background: rgba(36, 75, 90, 0.85);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: background 0.3s, transform 0.2s;
+        }
+        .nav-arrow:hover, .nav-arrow:active { background: #db6015; transform: translateY(-50%) scale(1.1); }
+        #prevBtn { left: 15px; }
+        #nextBtn { right: 15px; }
+
+        .interactive-btn { transition: all 0.2s; }
+        .interactive-btn:active { transform: scale(0.95); }
+        
+        .card-flip { perspective: 1000px; cursor: pointer; }
+        .card-flip-inner { transition: transform 0.6s; transform-style: preserve-3d; position: relative; width: 100%; height: 100%; }
+        .card-flip.is-flipped .card-flip-inner { transform: rotateY(180deg); }
+        .card-front, .card-back { backface-visibility: hidden; position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        .card-back { transform: rotateY(180deg); }
+        
+        /* Ocultar barra de navegación en la portada para mayor impacto */
+        .slide-content-wrapper { width: 100%; max-width: 900px; margin: 0 auto; padding: 20px 70px; }
+        @media (max-width: 768px) {
+            .slide-content-wrapper { padding: 20px 60px; }
+            .nav-arrow { width: 40px; height: 40px; font-size: 20px; }
+            #prevBtn { left: 5px; }
+            #nextBtn { right: 5px; }
+        }
+    </style>
+</head>
+<body class="text-escBlue font-sans antialiased">
+
+    <!-- Flechas de navegación -->
+    <button id="prevBtn" class="nav-arrow" onclick="prevSlide()" aria-label="Anterior">⬅️</button>
+    <button id="nextBtn" class="nav-arrow" onclick="nextSlide()" aria-label="Siguiente">➡️</button>
+
+    <!-- SLIDE 1: Portada -->
+    <div class="slide active bg-escLight" id="slide0">
+        <div class="flex-1 flex flex-col justify-center items-center p-8 text-center bg-gradient-to-br from-escLight to-white">
+            <div class="w-full max-w-2xl bg-white p-10 rounded-3xl shadow-xl border-t-8 border-escOrange">
+                <h3 class="text-escGold font-bold text-lg tracking-widest uppercase mb-2">Colegio Escolaris</h3>
+                <div class="bg-escBlue text-white inline-block px-4 py-1 rounded-full text-sm font-semibold mb-6">
+                    Materia: Seminario | Grado: 5° Bachillerato | Lección 7
+                </div>
+                <h1 class="text-4xl md:text-5xl font-extrabold text-escBlue mb-6 leading-tight">
+                    Entendiendo nuestra <span class="text-escOrange">herencia</span>
+                </h1>
+                <p class="text-lg text-gray-600 mb-8 max-w-lg mx-auto">
+                    Descubre las raíces culturales, históricas y sociales que forman nuestra identidad. ¡Iniciemos este viaje de aprendizaje!
+                </p>
+                <div class="text-6xl mb-6">🌍🏛️🧬</div>
+                <p class="text-sm text-escRed font-bold animate-pulse">Usa la flecha derecha ➡️ para comenzar</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 2: Objetivos -->
+    <div class="slide bg-escLight" id="slide1">
+        <div class="slide-content-wrapper flex flex-col justify-center min-h-full">
+            <h2 class="text-3xl font-bold text-escOrange mb-8 border-b-4 border-escGold inline-block pb-2">Objetivos de aprendizaje</h2>
+            <div class="grid gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-md flex items-center gap-4 border-l-8 border-escBlue">
+                    <div class="bg-escLight p-3 rounded-full text-2xl">🎯</div>
+                    <p class="text-xl font-medium">Comprender el concepto de herencia cultural y su impacto en la sociedad actual.</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-md flex items-center gap-4 border-l-8 border-escOrange">
+                    <div class="bg-escLight p-3 rounded-full text-2xl">💡</div>
+                    <p class="text-xl font-medium">Identificar los elementos materiales e inmateriales que componen nuestra identidad.</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-md flex items-center gap-4 border-l-8 border-escGold">
+                    <div class="bg-escLight p-3 rounded-full text-2xl">🤝</div>
+                    <p class="text-xl font-medium">Valorar y respetar la diversidad y pluralidad de nuestra región.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 3: Activación de conocimientos -->
+    <div class="slide bg-escLight" id="slide2">
+        <div class="slide-content-wrapper flex flex-col justify-center min-h-full">
+            <h2 class="text-3xl font-bold text-escOrange mb-4 border-b-4 border-escGold inline-block pb-2">Activación de conocimientos</h2>
+            <p class="text-lg mb-8">Antes de iniciar, reflexiona: <strong>¿Qué te viene a la mente al escuchar la palabra "Herencia"?</strong> Haz clic en las opciones para explorar diferentes enfoques.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Botón 1 -->
+                <button onclick="showActivation('act1')" class="interactive-btn bg-white rounded-2xl shadow-md p-6 text-center border-2 border-transparent hover:border-escOrange focus:border-escOrange outline-none">
+                    <div class="text-4xl mb-3">🧬</div>
+                    <h3 class="font-bold text-xl text-escBlue">Biológica</h3>
+                </button>
+                <!-- Botón 2 -->
+                <button onclick="showActivation('act2')" class="interactive-btn bg-white rounded-2xl shadow-md p-6 text-center border-2 border-transparent hover:border-escOrange focus:border-escOrange outline-none">
+                    <div class="text-4xl mb-3">💰</div>
+                    <h3 class="font-bold text-xl text-escBlue">Económica</h3>
+                </button>
+                <!-- Botón 3 -->
+                <button onclick="showActivation('act3')" class="interactive-btn bg-escBlue text-white rounded-2xl shadow-md p-6 text-center border-2 border-transparent hover:border-escGold focus:border-escGold outline-none">
+                    <div class="text-4xl mb-3">🎭</div>
+                    <h3 class="font-bold text-xl text-escGold">Cultural</h3>
+                </button>
+            </div>
+
+            <div id="activation-feedback" class="mt-8 bg-white p-6 rounded-xl shadow-inner border border-gray-200 hidden">
+                <!-- Contenido dinámico -->
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 4: Palabras clave -->
+    <div class="slide bg-escLight" id="slide3">
+        <div class="slide-content-wrapper flex flex-col justify-center min-h-full">
+            <h2 class="text-3xl font-bold text-escOrange mb-4 border-b-4 border-escGold inline-block pb-2">Palabras clave</h2>
+            <p class="text-lg mb-8">Haz clic en cada tarjeta para descubrir los conceptos fundamentales de esta lección.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 h-64">
+                <!-- Flip Card 1 -->
+                <div class="card-flip h-full" onclick="this.classList.toggle('is-flipped')">
+                    <div class="card-flip-inner shadow-lg rounded-2xl">
+                        <div class="card-front bg-white flex flex-col items-center justify-center rounded-2xl border-b-4 border-escBlue p-4">
+                            <div class="text-5xl mb-4">🏛️</div>
+                            <h3 class="text-2xl font-bold text-escBlue">Patrimonio</h3>
+                            <p class="text-sm text-gray-500 mt-2">(Toca para ver)</p>
+                        </div>
+                        <div class="card-back bg-escBlue text-white flex items-center justify-center rounded-2xl p-6 text-center">
+                            <p class="text-lg">Conjunto de bienes, tradiciones y saberes heredados del pasado que nos pertenecen hoy.</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Flip Card 2 -->
+                <div class="card-flip h-full" onclick="this.classList.toggle('is-flipped')">
+                    <div class="card-flip-inner shadow-lg rounded-2xl">
+                        <div class="card-front bg-white flex flex-col items-center justify-center rounded-2xl border-b-4 border-escOrange p-4">
+                            <div class="text-5xl mb-4">🪞</div>
+                            <h3 class="text-2xl font-bold text-escOrange">Identidad</h3>
+                            <p class="text-sm text-gray-500 mt-2">(Toca para ver)</p>
+                        </div>
+                        <div class="card-back bg-escOrange text-white flex items-center justify-center rounded-2xl p-6 text-center">
+                            <p class="text-lg">Características, valores y creencias que nos hacen únicos como individuos y como grupo.</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Flip Card 3 -->
+                <div class="card-flip h-full" onclick="this.classList.toggle('is-flipped')">
+                    <div class="card-flip-inner shadow-lg rounded-2xl">
+                        <div class="card-front bg-white flex flex-col items-center justify-center rounded-2xl border-b-4 border-escGold p-4">
+                            <div class="text-5xl mb-4">🌎</div>
+                            <h3 class="text-2xl font-bold text-escGold">Cosmovisión</h3>
+                            <p class="text-sm text-gray-500 mt-2">(Toca para ver)</p>
+                        </div>
+                        <div class="card-back bg-escGold text-escBlue flex items-center justify-center rounded-2xl p-6 text-center font-medium">
+                            <p class="text-lg">La forma particular de ver, entender y relacionarse con el mundo y la naturaleza.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 4.5: Herencia Biológica (ADN y Cromosomas) -->
+    <div class="slide bg-escLight">
+        <div class="slide-content-wrapper flex flex-col justify-center min-h-full">
+            <h2 class="text-3xl font-bold text-escOrange mb-6 border-b-4 border-escGold inline-block pb-2">La Herencia Biológica</h2>
+            
+            <div class="bg-white p-6 rounded-2xl shadow-md mb-6 border-l-8 border-escBlue">
+                <p class="text-lg">Antes de profundizar en nuestra cultura, recordemos que nuestra primera herencia está en nuestras células. Es la <strong>información genética</strong> que recibimos biológicamente de nuestros padres.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white border-t-8 border-escOrange p-6 rounded-2xl shadow-md flex flex-col items-center text-center">
+                    <div class="text-6xl mb-4">🧬</div>
+                    <h3 class="text-2xl font-bold text-escOrange mb-2">El ADN</h3>
+                    <p class="text-gray-700">El Ácido Desoxirribonucleico (ADN) es nuestro "manual de instrucciones". Contiene toda la información necesaria para formar nuestros rasgos físicos y biológicos.</p>
+                </div>
+
+                <div class="bg-white border-t-8 border-escGold p-6 rounded-2xl shadow-md flex flex-col items-center text-center">
+                    <div class="text-6xl mb-4">🧫</div>
+                    <h3 class="text-2xl font-bold text-escGold mb-2">Los Cromosomas</h3>
+                    <p class="text-gray-700">El ADN se empaca en estructuras llamadas <strong>cromosomas</strong>. Los humanos tenemos <strong>46 cromosomas</strong> (heredamos 23 de nuestra madre y 23 de nuestro padre).</p>
+                </div>
+            </div>
+            
+            <div class="mt-6 bg-blue-50 border-2 border-escBlue p-4 rounded-xl flex items-center gap-4">
+                <div class="text-3xl">💡</div>
+                <p class="text-escBlue font-medium"><strong>Dato curioso:</strong> Los genes (segmentos cortos de ADN) deciden desde tu color de ojos hasta tu tipo de sangre.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 5: Contenido principal -->
+    <div class="slide bg-escLight" id="slide4">
+        <div class="slide-content-wrapper flex flex-col justify-center min-h-full">
+            <h2 class="text-3xl font-bold text-escOrange mb-6 border-b-4 border-escGold inline-block pb-2">Nuestra herencia cultural</h2>
+            
+            <div class="bg-white p-6 rounded-2xl shadow-md mb-6">
+                <p class="text-lg mb-4">La herencia cultural no es solo lo que está en los museos. Es la vida diaria, el pensamiento y las creaciones de las generaciones que nos precedieron. Se divide en dos grandes áreas:</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white border-t-8 border-escBlue p-6 rounded-2xl shadow-md">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="text-3xl">🏺</span>
+                        <h3 class="text-2xl font-bold text-escBlue">Herencia Material</h3>
+                    </div>
+                    <p class="text-gray-700">Son los objetos físicos e infraestructuras que podemos tocar y visitar.</p>
+                    <ul class="mt-4 list-disc pl-5 text-gray-600 space-y-2">
+                        <li>Ruinas arqueológicas y sitios históricos.</li>
+                        <li>Monumentos, iglesias y arquitectura.</li>
+                        <li>Obras de arte, artesanías textiles y cerámica.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white border-t-8 border-escOrange p-6 rounded-2xl shadow-md">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="text-3xl">🎵</span>
+                        <h3 class="text-2xl font-bold text-escOrange">Herencia Inmaterial</h3>
+                    </div>
+                    <p class="text-gray-700">Son los saberes, expresiones y tradiciones que llevamos en la mente y el espíritu.</p>
+                    <ul class="mt-4 list-disc pl-5 text-gray-600 space-y-2">
+                        <li>Idiomas maternos y tradición oral (leyendas).</li>
+                        <li>Gastronomía, recetas y técnicas de cultivo.</li>
+                        <li>Música tradicional, danzas y espiritualidad.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 6: Exploración visual -->
+    <div class="slide bg-escLight" id="slide5">
+        <div class="slide-content-wrapper flex flex-col justify-center min-h-full">
+            <h2 class="text-3xl font-bold text-escOrange mb-4 border-b-4 border-escGold inline-block pb-2">Explorando nuestras raíces</h2>
+            <p class="text-lg mb-6">Haz clic en cada botón para descubrir cómo se manifiesta nuestra herencia en el día a día.</p>
+            
+            <div class="flex flex-col md:flex-row gap-6">
+                <!-- Menú lateral -->
+                <div class="w-full md:w-1/3 flex flex-col gap-4">
+                    <button onclick="showExploration('gastro')" class="interactive-btn bg-escBlue text-white py-4 px-6 rounded-xl font-bold text-left flex justify-between items-center shadow-md focus:bg-escOrange">
+                        Gastronomía <span class="text-2xl">🌽</span>
+                    </button>
+                    <button onclick="showExploration('idiomas')" class="interactive-btn bg-escBlue text-white py-4 px-6 rounded-xl font-bold text-left flex justify-between items-center shadow-md focus:bg-escOrange">
+                        Idiomas <span class="text-2xl">🗣️</span>
+                    </button>
+                    <button onclick="showExploration('arte')" class="interactive-btn bg-escBlue text-white py-4 px-6 rounded-xl font-bold text-left flex justify-between items-center shadow-md focus:bg-escOrange">
+                        Arte y Tejidos <span class="text-2xl">🧶</span>
+                    </button>
+                </div>
+                
+                <!-- Área de visualización -->
+                <div class="w-full md:w-2/3 bg-white p-8 rounded-2xl shadow-lg border-2 border-dashed border-gray-300 flex flex-col justify-center items-center text-center min-h-[300px]" id="exploration-display">
+                    <div class="text-6xl text-gray-300 mb-4">🔍</div>
+                    <p class="text-gray-500 text-xl font-medium">Selecciona un elemento de la izquierda para explorar.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 7: Actividad de comprensión (Interactivo) -->
+    <div class="slide bg-escLight" id="slide6">
+        <div class="slide-content-wrapper flex flex-col justify-center min-h-full">
+            <div class="bg-white p-8 rounded-3xl shadow-xl">
+                <span class="bg-escOrange text-white px-3 py-1 rounded-full text-sm font-bold tracking-wide">ACTIVIDAD 1</span>
+                <h2 class="text-2xl font-bold text-escBlue mt-4 mb-6">¿Comprendimos los conceptos?</h2>
+                <p class="text-lg mb-6">Selecciona la respuesta correcta a la siguiente pregunta:</p>
+                
+                <div class="bg-escLight p-6 rounded-xl mb-6">
+                    <p class="text-xl font-medium text-escBlue">¿Cuál de las siguientes opciones representa un ejemplo de <strong>Herencia Inmaterial</strong>?</p>
+                </div>
+
+                <div class="grid gap-4" id="q1-options">
+                    <button onclick="checkComprehension('A')" class="interactive-btn w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-escBlue bg-white font-medium text-lg">
+                        A) Una pirámide ancestral restaurada en un parque nacional.
+                    </button>
+                    <button onclick="checkComprehension('B')" class="interactive-btn w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-escBlue bg-white font-medium text-lg">
+                        B) La receta familiar del pepián transmitida por tu abuela.
+                    </button>
+                    <button onclick="checkComprehension('C')" class="interactive-btn w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-escBlue bg-white font-medium text-lg">
+                        C) Un huipil antiguo exhibido dentro de un museo de la capital.
+                    </button>
+                </div>
+
+                <div id="q1-feedback" class="mt-6 hidden">
+                    <!-- Feedback via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 8: Juego educativo (Clasificar) -->
+    <div class="slide bg-escLight" id="slide7">
+        <div class="slide-content-wrapper flex flex-col justify-center min-h-full">
+            <div class="bg-white p-8 rounded-3xl shadow-xl">
+                <span class="bg-escGold text-escBlue px-3 py-1 rounded-full text-sm font-bold tracking-wide">JUEGO EDUCATIVO</span>
+                <h2 class="text-2xl font-bold text-escBlue mt-4 mb-2">Clasifica nuestra herencia</h2>
+                <p class="text-gray-600 mb-6">Identifica si el elemento mostrado es herencia MATERIAL o INMATERIAL haciendo clic en el botón correspondiente.</p>
+                
+                <div class="text-center bg-escLight p-8 rounded-2xl mb-8 border border-gray-200">
+                    <div id="game-item" class="text-3xl font-bold text-escOrange mb-4 transition-all duration-300">
+                        La leyenda del Sombrerón
+                    </div>
+                    <div id="game-progress" class="text-sm text-gray-500 font-bold">Elemento 1 de 3</div>
+                </div>
+
+                <div class="flex gap-4 justify-center" id="game-buttons">
+                    <button onclick="checkGame('Material')" class="interactive-btn flex-1 max-w-[200px] bg-escBlue text-white py-4 px-6 rounded-xl font-bold text-lg shadow-md focus:ring-4 focus:ring-blue-300">
+                        Material 🏛️
+                    </button>
+                    <button onclick="checkGame('Inmaterial')" class="interactive-btn flex-1 max-w-[200px] bg-escOrange text-white py-4 px-6 rounded-xl font-bold text-lg shadow-md focus:ring-4 focus:ring-orange-300">
+                        Inmaterial 🎵
+                    </button>
+                </div>
+
+                <div id="game-feedback" class="mt-6 text-center font-bold text-lg hidden p-4 rounded-xl">
+                    <!-- Feedback JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 9: Aplicación práctica -->
+    <div class="slide bg-escLight" id="slide8">
+        <div class="slide-content-wrapper flex flex-col justify-center min-h-full">
+            <div class="bg-white p-8 rounded-3xl shadow-xl">
+                <span class="bg-escRed text-white px-3 py-1 rounded-full text-sm font-bold tracking-wide">APLICACIÓN PRÁCTICA</span>
+                <h2 class="text-2xl font-bold text-escBlue mt-4 mb-6">Un caso de la vida real</h2>
+                
+                <div class="bg-orange-50 border-l-4 border-escOrange p-6 rounded-r-xl mb-6">
+                    <h3 class="font-bold text-escOrange text-lg mb-2">Situación:</h3>
+                    <p class="text-gray-700 italic">"Una empresa constructora quiere demoler la plaza central de un pueblo, la cual tiene 150 años de antigüedad y donde se celebra la danza tradicional anual, para construir un centro comercial moderno."</p>
+                </div>
+
+                <p class="font-medium text-lg mb-4">Como estudiante de Seminario, ¿Cuál es el argumento más sólido para proteger la plaza?</p>
+
+                <div class="grid gap-4" id="case-options">
+                    <button onclick="checkCase('A')" class="interactive-btn w-full text-left p-4 rounded-xl border-2 border-gray-200 bg-white">
+                        A) "La plaza no debe tocarse porque la arquitectura antigua es más bonita que los centros comerciales."
+                    </button>
+                    <button onclick="checkCase('B')" class="interactive-btn w-full text-left p-4 rounded-xl border-2 border-gray-200 bg-white">
+                        B) "La plaza es un espacio de herencia material que resguarda la herencia inmaterial (la danza), dándole identidad a la comunidad."
+                    </button>
+                    <button onclick="checkCase('C')" class="interactive-btn w-full text-left p-4 rounded-xl border-2 border-gray-200 bg-white">
+                        C) "Construir el centro comercial está bien, siempre y cuando dejen un pequeño monumento de recuerdo."
+                    </button>
+                </div>
+
+                <div id="case-feedback" class="mt-6 hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 10: Repaso final -->
+    <div class="slide bg-escLight" id="slide9">
+        <div class="slide-content-wrapper flex flex-col justify-center min-h-full">
+            <h2 class="text-3xl font-bold text-escOrange mb-2 border-b-4 border-escGold inline-block pb-2">Repaso Final</h2>
+            <p class="text-gray-600 mb-6">Identifica si las siguientes afirmaciones son Verdaderas o Falsas.</p>
+
+            <div class="space-y-6">
+                <!-- Pregunta 1 -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <p class="font-medium flex-1">1. La herencia cultural se limita únicamente a objetos físicos del pasado.</p>
+                    <div class="flex gap-2" id="rf1-btns">
+                        <button onclick="reviewFinal(1, false, this)" class="bg-gray-100 px-4 py-2 rounded-lg font-bold hover:bg-gray-200">Verdadero</button>
+                        <button onclick="reviewFinal(1, true, this)" class="bg-gray-100 px-4 py-2 rounded-lg font-bold hover:bg-gray-200">Falso</button>
+                    </div>
+                </div>
+                <div id="rf1-feedback" class="hidden text-sm px-2 -mt-4 mb-2"></div>
+
+                <!-- Pregunta 2 -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <p class="font-medium flex-1">2. La cosmovisión influye en cómo interactuamos con la naturaleza.</p>
+                    <div class="flex gap-2" id="rf2-btns">
+                        <button onclick="reviewFinal(2, true, this)" class="bg-gray-100 px-4 py-2 rounded-lg font-bold hover:bg-gray-200">Verdadero</button>
+                        <button onclick="reviewFinal(2, false, this)" class="bg-gray-100 px-4 py-2 rounded-lg font-bold hover:bg-gray-200">Falso</button>
+                    </div>
+                </div>
+                <div id="rf2-feedback" class="hidden text-sm px-2 -mt-4 mb-2"></div>
+
+                <!-- Pregunta 3 -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <p class="font-medium flex-1">3. Conocer nuestra herencia ayuda a fortalecer la identidad nacional.</p>
+                    <div class="flex gap-2" id="rf3-btns">
+                        <button onclick="reviewFinal(3, true, this)" class="bg-gray-100 px-4 py-2 rounded-lg font-bold hover:bg-gray-200">Verdadero</button>
+                        <button onclick="reviewFinal(3, false, this)" class="bg-gray-100 px-4 py-2 rounded-lg font-bold hover:bg-gray-200">Falso</button>
+                    </div>
+                </div>
+                <div id="rf3-feedback" class="hidden text-sm px-2 -mt-4 mb-2"></div>
+
+                <!-- Pregunta 4 -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4 border-l-4 border-escOrange">
+                    <p class="font-medium flex-1">4. Los humanos heredamos un total de 46 cromosomas biológicos (23 de cada progenitor).</p>
+                    <div class="flex gap-2" id="rf4-btns">
+                        <button onclick="reviewFinal(4, true, this)" class="bg-gray-100 px-4 py-2 rounded-lg font-bold hover:bg-gray-200">Verdadero</button>
+                        <button onclick="reviewFinal(4, false, this)" class="bg-gray-100 px-4 py-2 rounded-lg font-bold hover:bg-gray-200">Falso</button>
+                    </div>
+                </div>
+                <div id="rf4-feedback" class="hidden text-sm px-2 -mt-4 mb-2"></div>
+            </div>
+            
+            <button onclick="resetReview()" class="mt-6 text-escBlue underline font-bold text-center w-full">Reintentar todo el repaso</button>
+        </div>
+    </div>
+
+    <!-- SLIDE 11: Metacognición -->
+    <div class="slide bg-escLight" id="slide10">
+        <div class="slide-content-wrapper flex flex-col justify-center min-h-full">
+            <h2 class="text-3xl font-bold text-escBlue mb-2">Pausa y reflexiona 🧠</h2>
+            <p class="text-gray-600 mb-6">Toma un momento para asimilar lo aprendido en esta lección.</p>
+
+            <div class="bg-white p-8 rounded-3xl shadow-lg border-t-8 border-escGold">
+                <h3 class="text-xl font-bold text-escOrange mb-4">¿Qué fue lo más importante que aprendiste hoy sobre la herencia?</h3>
+                
+                <textarea class="w-full bg-gray-50 border-2 border-gray-200 rounded-xl p-4 min-h-[120px] focus:outline-none focus:border-escGold resize-none mb-4" placeholder="Escribe tu reflexión personal aquí... (Esta nota es para ti, no se guardará en línea)"></textarea>
+                
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="flex-1 bg-blue-50 p-4 rounded-xl">
+                        <h4 class="font-bold text-escBlue mb-1">¿Cómo lo aplicarás?</h4>
+                        <p class="text-sm text-gray-700">Piensa en una acción diaria para respetar o promover la herencia de tu comunidad.</p>
+                    </div>
+                    <div class="flex-1 flex items-center justify-center">
+                        <button onclick="document.getElementById('meta-msg').classList.remove('hidden'); this.style.display='none'" class="interactive-btn bg-escGold text-escBlue font-bold py-3 px-6 rounded-full shadow-md w-full">
+                            He reflexionado ✓
+                        </button>
+                    </div>
+                </div>
+                <div id="meta-msg" class="hidden mt-4 text-center text-green-600 font-bold bg-green-50 p-3 rounded-lg">
+                    ¡Excelente trabajo de reflexión! Continúa a la última página.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 12: Cierre y reconocimiento -->
+    <div class="slide bg-escLight" id="slide11">
+        <div class="flex-1 flex flex-col justify-center items-center p-8 text-center bg-gradient-to-t from-escLight to-white h-full">
+            <div class="w-full max-w-xl bg-white p-10 rounded-3xl shadow-2xl border-4 border-escGold relative overflow-hidden">
+                <!-- Confetti simulation -->
+                <div class="absolute -top-10 -left-10 text-6xl opacity-30">✨</div>
+                <div class="absolute -bottom-10 -right-10 text-6xl opacity-30">🌟</div>
+                
+                <div class="bg-escOrange text-white w-24 h-24 rounded-full flex items-center justify-center text-5xl mx-auto mb-6 shadow-lg transform -translate-y-16 border-4 border-white absolute left-0 right-0">
+                    🏆
+                </div>
+                
+                <div class="pt-10">
+                    <h2 class="text-4xl font-extrabold text-escBlue mb-4">¡Felicidades!</h2>
+                    <h3 class="text-2xl font-bold text-escOrange mb-6">Lección 7 Completada</h3>
+                    <p class="text-lg text-gray-700 mb-8">
+                        Has terminado con éxito la guía <strong>"Entendiendo nuestra herencia"</strong>. Ahora estás mejor preparado para tu proyecto de Seminario.
+                    </p>
+                    
+                    <div class="bg-escLight p-4 rounded-xl inline-block border border-escBlue border-opacity-20">
+                        <p class="text-escBlue font-bold tracking-wide">COLEGIO ESCOLARIS - 5° BACHILLERATO</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DE NAVEGACIÓN E INTERACTIVIDAD -->
+    <script>
+        // -- Lógica de Navegación --
+        let currentSlide = 0;
+
+        function updateSlides() {
+            const slides = document.querySelectorAll('.slide');
+            const totalSlides = slides.length;
+            
+            slides.forEach((slide, i) => {
+                if (i === currentSlide) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+            
+            // Control de visibilidad de flechas
+            document.getElementById('prevBtn').style.display = currentSlide === 0 ? 'none' : 'flex';
+            document.getElementById('nextBtn').style.display = currentSlide === totalSlides - 1 ? 'none' : 'flex';
+            
+            // Ocultar scrollbar si estamos cambiando de diapositiva (mejora visual)
+            window.scrollTo(0,0);
+        }
+
+        function nextSlide() {
+            const totalSlides = document.querySelectorAll('.slide').length;
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlides();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlides();
+            }
+        }
+
+        // Inicializar
+        updateSlides();
+
+        // -- Interactividad Slide 3 (Activación) --
+        function showActivation(type) {
+            const fb = document.getElementById('activation-feedback');
+            fb.classList.remove('hidden');
+            if(type === 'act1') {
+                fb.innerHTML = '<p class="text-lg text-escBlue font-medium"><strong>Biológica:</strong> Es correcto pensar en nuestros padres y abuelos. Nos heredan rasgos físicos, color de ojos y complexión.</p>';
+            } else if (type === 'act2') {
+                fb.innerHTML = '<p class="text-lg text-escBlue font-medium"><strong>Económica:</strong> Es muy común. Son los bienes materiales (dinero, casas) que una generación deja a otra.</p>';
+            } else if (type === 'act3') {
+                fb.innerHTML = '<p class="text-lg text-escBlue font-medium"><strong>Cultural:</strong> ¡Esta es la clave de hoy! Es todo el conocimiento, costumbres, lenguaje y valores que recibimos de nuestra sociedad.</p>';
+            }
+        }
+
+        // -- Interactividad Slide 6 (Exploración) --
+        function showExploration(topic) {
+            const display = document.getElementById('exploration-display');
+            if(topic === 'gastro') {
+                display.innerHTML = `
+                    <div class="text-5xl mb-4">🌽</div>
+                    <h3 class="text-2xl font-bold text-escOrange mb-2">Gastronomía</h3>
+                    <p class="text-gray-700">El maíz, los recados (como el Pepián o Jocón) y el cacao son herencia viva. No solo es comida, representa siglos de técnicas agrícolas y la unión comunitaria al cocinar.</p>
+                `;
+            } else if (topic === 'idiomas') {
+                display.innerHTML = `
+                    <div class="text-5xl mb-4">🗣️</div>
+                    <h3 class="text-2xl font-bold text-escBlue mb-2">Idiomas</h3>
+                    <p class="text-gray-700">Los idiomas maternos (como el K'iche', Kaqchikel, Q'eqchi' o Garífuna) no son solo palabras; contienen la cosmovisión completa de un pueblo, su forma de nombrar la naturaleza y la vida.</p>
+                `;
+            } else if (topic === 'arte') {
+                display.innerHTML = `
+                    <div class="text-5xl mb-4">🧶</div>
+                    <h3 class="text-2xl font-bold text-escGold mb-2">Arte y Tejidos</h3>
+                    <p class="text-gray-700">Un huipil es un libro tejido. Los colores y figuras (rombos, animales, estrellas) cuentan la historia de la comunidad, su calendario y su conexión con el universo.</p>
+                `;
+            }
+        }
+
+        // -- Interactividad Slide 7 (Comprensión) --
+        function checkComprehension(answer) {
+            const fb = document.getElementById('q1-feedback');
+            fb.classList.remove('hidden');
+            
+            const options = document.getElementById('q1-options').children;
+            for(let opt of options) { opt.classList.add('opacity-50', 'pointer-events-none'); }
+
+            if(answer === 'B') {
+                fb.innerHTML = `
+                    <div class="bg-green-100 border-l-4 border-green-500 p-4 rounded-r-xl">
+                        <p class="font-bold text-green-800 text-lg">¡Excelente, respuesta correcta! 🎉</p>
+                        <p class="text-green-700 mt-1">Una receta familiar es un saber que se transmite de forma inmaterial (oral o por práctica), a diferencia de objetos físicos como pirámides o trajes.</p>
+                        <button onclick="resetComprehension()" class="mt-3 bg-white text-green-700 px-4 py-2 rounded shadow text-sm font-bold">Intentar de nuevo</button>
+                    </div>`;
+            } else {
+                fb.innerHTML = `
+                    <div class="bg-red-100 border-l-4 border-red-500 p-4 rounded-r-xl">
+                        <p class="font-bold text-red-800 text-lg">Respuesta incorrecta</p>
+                        <p class="text-red-700 mt-1">La opción seleccionada es un ejemplo de herencia MATERIAL (algo físico que puedes tocar). Lo inmaterial se refiere a saberes y tradiciones.</p>
+                        <button onclick="resetComprehension()" class="mt-3 bg-escRed text-white px-4 py-2 rounded shadow text-sm font-bold">Reintentar</button>
+                    </div>`;
+            }
+        }
+
+        function resetComprehension() {
+            document.getElementById('q1-feedback').classList.add('hidden');
+            const options = document.getElementById('q1-options').children;
+            for(let opt of options) { opt.classList.remove('opacity-50', 'pointer-events-none'); }
+        }
+
+        // -- Interactividad Slide 8 (Juego) --
+        const gameItems = [
+            { text: "La leyenda del Sombrerón", type: "Inmaterial" },
+            { text: "El Templo del Gran Jaguar (Tikal)", type: "Material" },
+            { text: "La técnica de elaboración de barriletes gigantes", type: "Inmaterial" },
+            { text: "El edificio del Palacio Nacional", type: "Material" }
+        ];
+        let currentGameIndex = 0;
+
+        function updateGameUI() {
+            if(currentGameIndex < gameItems.length) {
+                document.getElementById('game-item').innerText = gameItems[currentGameIndex].text;
+                document.getElementById('game-progress').innerText = `Elemento ${currentGameIndex + 1} de ${gameItems.length}`;
+                document.getElementById('game-feedback').classList.add('hidden');
+                document.getElementById('game-buttons').style.display = 'flex';
+            } else {
+                document.getElementById('game-item').innerHTML = "¡Juego completado! 🌟";
+                document.getElementById('game-progress').innerText = "";
+                document.getElementById('game-buttons').style.display = 'none';
+                const fb = document.getElementById('game-feedback');
+                fb.classList.remove('hidden');
+                fb.className = "mt-6 text-center font-bold text-lg p-4 rounded-xl bg-green-100 text-green-800";
+                fb.innerHTML = "¡Excelente capacidad de clasificación!<br><button onclick='resetGame()' class='mt-4 bg-escBlue text-white px-6 py-2 rounded-lg font-bold text-sm'>Jugar nuevamente</button>";
+            }
+        }
+
+        function checkGame(selectedType) {
+            const correctType = gameItems[currentGameIndex].type;
+            const fb = document.getElementById('game-feedback');
+            fb.classList.remove('hidden');
+            
+            if(selectedType === correctType) {
+                fb.className = "mt-6 text-center font-bold text-lg p-4 rounded-xl bg-green-100 text-green-800";
+                fb.innerText = "¡Correcto! ✔️";
+                currentGameIndex++;
+                setTimeout(updateGameUI, 1200); // Avanzar después de 1 segundo
+            } else {
+                fb.className = "mt-6 text-center font-bold text-lg p-4 rounded-xl bg-red-100 text-red-800";
+                fb.innerHTML = "¡Ups! Incorrecto. Piensa si es algo que se puede tocar físicamente (Material) o un saber/conocimiento (Inmaterial). <br><button onclick='document.getElementById(\"game-feedback\").classList.add(\"hidden\")' class='mt-2 underline'>Intentar de nuevo</button>";
+            }
+        }
+
+        function resetGame() {
+            currentGameIndex = 0;
+            updateGameUI();
+        }
+
+        // -- Interactividad Slide 9 (Aplicación) --
+        function checkCase(answer) {
+            const fb = document.getElementById('case-feedback');
+            fb.classList.remove('hidden');
+            const options = document.getElementById('case-options').children;
+            for(let opt of options) { opt.classList.add('opacity-50', 'pointer-events-none'); }
+
+            if(answer === 'B') {
+                fb.innerHTML = `
+                    <div class="bg-green-100 border border-green-300 p-4 rounded-xl text-green-800">
+                        <strong class="text-lg">¡Excelente análisis crítico! 👏</strong>
+                        <p class="mt-2">Esta respuesta comprende que lo material (la plaza) y lo inmaterial (la danza) están profundamente conectados. Proteger la plaza es proteger la identidad de la comunidad.</p>
+                        <button onclick="resetCase()" class="mt-3 text-sm underline font-bold">Reiniciar actividad</button>
+                    </div>`;
+            } else {
+                fb.innerHTML = `
+                    <div class="bg-red-50 border border-red-300 p-4 rounded-xl text-red-800">
+                        <strong class="text-lg">Intenta profundizar un poco más 🤔</strong>
+                        <p class="mt-2">Tu respuesta se queda en lo superficial (estética o un pequeño recuerdo). En un proyecto de Seminario, buscamos argumentos que defiendan la identidad comunitaria de forma integral.</p>
+                        <button onclick="resetCase()" class="mt-3 bg-escRed text-white px-4 py-1 rounded font-bold text-sm">Intentar de nuevo</button>
+                    </div>`;
+            }
+        }
+
+        function resetCase() {
+            document.getElementById('case-feedback').classList.add('hidden');
+            const options = document.getElementById('case-options').children;
+            for(let opt of options) { opt.classList.remove('opacity-50', 'pointer-events-none'); }
+        }
+
+        // -- Interactividad Slide 10 (Repaso Final) --
+        function reviewFinal(questionNum, isCorrectChoice, btnElement) {
+            const fb = document.getElementById(`rf${questionNum}-feedback`);
+            const btns = document.getElementById(`rf${questionNum}-btns`).children;
+            
+            for(let btn of btns) { btn.classList.add('opacity-50', 'pointer-events-none'); }
+            btnElement.classList.remove('opacity-50');
+            btnElement.classList.add('bg-escBlue', 'text-white');
+
+            fb.classList.remove('hidden');
+            
+            if(isCorrectChoice) {
+                fb.className = "text-sm px-4 py-2 mt-2 mb-4 rounded-b-xl bg-green-100 text-green-800 border border-green-200 font-medium";
+                fb.innerText = "¡Correcto! Excelente comprensión.";
+            } else {
+                fb.className = "text-sm px-4 py-2 mt-2 mb-4 rounded-b-xl bg-red-100 text-red-800 border border-red-200 font-medium";
+                fb.innerText = "Incorrecto. Revisa el contenido nuevamente.";
+            }
+        }
+
+        function resetReview() {
+            for(let i=1; i<=4; i++) {
+                document.getElementById(`rf${i}-feedback`).classList.add('hidden');
+                const btns = document.getElementById(`rf${i}-btns`).children;
+                for(let btn of btns) { 
+                    btn.classList.remove('opacity-50', 'pointer-events-none', 'bg-escBlue', 'text-white'); 
+                    btn.classList.add('bg-gray-100');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
